@@ -33,6 +33,7 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - `aria-label` replaces the visible text. Use it to name the action (`Upload ${label}`), never to add detail. For detail, use `aria-describedby` or tooltip content.
 - `pointer-events-none` is not disabled. Set native `disabled`. Sense `Button` with `loading` already does this.
 - Items that do nothing must not be keyboard-reachable. Pass `disabled`.
+- Read-only is not disabled. A read-only field stays focusable and is announced as read-only: no `aria-disabled`, no popover or picker that edits it. Style it with the `[readonly]` attribute selector, not `:read-only`, which also matches inputs that have no `readonly` attribute (file inputs).
 - Do not render an affordance the component cannot honour (for example a drag handle with no `dragHandleProps`). Default it off, or derive it from the props.
 - The label of a stateful control tracks its state: `isSelected ? t('Advancing') : t('Advance')`.
 - `aria-expanded` goes only on a control that expands and collapses. A load-more button that shows after expansion drops it.
@@ -85,6 +86,7 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - [ ] Logical properties only. Directional icons have `rtl:-scale-x-100`. Truncating user text has the content's direction
 - [ ] Icon-only controls are named. `aria-label` names the action and is not used to add detail
 - [ ] Disabled means native `disabled`. Items that do nothing are not focusable. No affordance without its handler
+- [ ] Read-only fields stay focusable, open no editor, and are styled with `[readonly]`
 - [ ] Stateful labels track state. `aria-sort` on sortable headers. `<a>` only with an `href`
 - [ ] An existing sense component is reused. The same primitive is used across one feature. No unapproved new primitive
 - [ ] `packages/sense` changes have no `next/*` imports and no `t()`, and include a story

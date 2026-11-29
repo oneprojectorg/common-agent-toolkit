@@ -70,3 +70,5 @@ One line per lesson. Each one gives the incident behind a rule in SKILL.md.
 - A crafted `?resume=like:<id>` link made a signed-in member like or follow without clicking; replay now needs a proof this browser saved before signup (PR #2427)
 - Resume replay announced "counted" before the like/follow write settled, so a rejected write looked successful; the hook now returns the write result (PR #2427)
 - `ProposalContributingIdeas` only called a hook and passed its values to `ContributingIdeas`; the child now reads the proposal from context (PR #2474, #2475)
+- The All proposals tab and the review tab shared URL keys, so a filter on one changed the other; each tab now has its own keys (PR #2572)
+- A form-skip cookie keyed only by form id hid the form from the next person on the same browser; the key now includes the participant profile id (PR #2684)

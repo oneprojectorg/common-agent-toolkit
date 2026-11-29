@@ -28,7 +28,8 @@ Past review incidents, one line each: [references/lessons.md](references/lessons
 - Use the vocabulary the neighbouring code uses (`isLoading`, not a new `isBusy`). Code you move inherits no excuse for an odd name.
 - Name by meaning, not by location: `heroImage`, not `backgroundImage`. One concept gets one name everywhere.
 - A generic name promises a generic scope. Widen the shape to match the name, or narrow the name to match the shape.
-- Do not coin words (`rail`) or use qualifiers a reader must guess at (`foreign`, `raw`, `real`). Use the word the UI and the team use.
+- Do not coin words (`rail`) or use qualifiers a reader must guess at (`foreign`, `raw`, `real`). Use the word the UI and the team use. Do not invent a suffix the codebase does not use (`phasesOnWire`).
+- A local name does not reuse an input's name for a different value. A function that takes a lock says so: `writePhasesWithLock`.
 - The current behaviour is unprefixed: `DecisionHeader` and `LegacyDecisionHeader`, never `NewDecisionHeader`.
 - Destructure-local names (`rest`, `others`) do not survive past the spread. Rename: `const { config, ...savedFieldsWithoutConfig } = savedFields`.
 - An `assert*` name says what it asserts (`assertPhaseSettingsValid`, not `assertPhaseSettings`). A verb says what the function does (`sendText`, not `smsText`).
