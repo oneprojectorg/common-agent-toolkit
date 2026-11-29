@@ -11,3 +11,4 @@
 - An ADR's migration plan listed steps already done and deletions that would break imports; delete plans the branch has outlived (PR #2082)
 - An example scoped `t` to one namespace and read a key from another; check examples resolve (PR #2082)
 - TSDoc on types, interfaces, enums and `@throws` was rejected as restating the code (PR #2075)
+- ADR 0021 opened with phrasing the reviewer called "LLM speak" and used `bitfield` and "Profile zone" with no definition; state the current gap plainly and define each term (PR #2530)

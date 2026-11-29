@@ -43,3 +43,4 @@ One line per lesson. Each one gives the incident behind a rule in SKILL.md.
 - Sidebar "See more" reported `aria-expanded=false` after expansion; new pages were not announced (PR #2234)
 - `EditableText` keeps `aria-label` with no `<label>`: the heading is the content (PR #2262)
 - VotingIntroDialog steps and VotingProgressStats counts changed with no mounted live region; wrapped the step content and the stats outside Suspense in `aria-live="polite"` (PR #2370, #2372)
+- Read-only `DatePicker` still opened its calendar, and the `:read-only` tint styled enabled file inputs; the picker now renders a read-only `Input` and the CSS matches `[readonly]` (PR #2665)

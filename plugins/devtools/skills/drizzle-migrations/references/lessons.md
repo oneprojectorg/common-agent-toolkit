@@ -20,3 +20,5 @@
 - A test data manager read with `db._query`; use v2 `db.query` and migrate any `_query` you find (PR #2284)
 - A proposal short-code backfill bumped every `updatedAt`, then wrote back a stale read; it now sets `updatedAt` to the column itself (PR #2382)
 - SMS voting tables: `picks` jsonb became `decisions_vote_draft_proposals`, session state moved to `decision_chat_sessions`, enrolment kept `enrolled_at` only, and the line got a `channel` (PR #2399)
+- Notification and activity indexes could not serve `ORDER BY created_at DESC` in order; they became `(…, created_at DESC, id DESC)`, partial on `IS NOT NULL` for nullable references. The auth FK was renamed `authUserId` and `category` was pinned to a const (PR #2706)
+- Readers switched to `selection_confirmed_at` alone while the previous deployment still wrote transitions without it; the readers kept the legacy check and the backfill moved to the PR that drops it (PR #2740, #2550)

@@ -27,12 +27,14 @@ Sole owner of Drizzle query syntax (filters, relations, `db.query`) and migratio
 - Never edit or delete a migration that has been merged. Write a corrective one. `pnpm check-migrations` (`scripts/migrationsCheck.ts`) rejects staged M/D on migration SQL. Don't bypass it.
 - One concern per migration. Keep unrelated schema changes out.
 - A data backfill is not a migration. Ship it as a standalone ops script you can run, inspect and re-run per environment. Keep migrations to DDL.
+- Migrations run in the API's `build:prod` before the new deployment is promoted, so the previous deployment keeps writing rows without a new column for a while. Readers of the new column keep the legacy fallback. Switch them to the column alone in a later PR, together with the backfill.
 - Skip defensive `IF NOT EXISTS` guards unless you have a concrete reason.
 - An update that must keep the edit date sets `updatedAt: sql\`${table.updatedAt}\``. The shared `timestamps.updatedAt` has `$onUpdate`, so any `.set()` without it stamps now. Don't write back a value you read earlier; a concurrent edit is lost.
 
 ## Schema rules
 
-- FK column names follow the neighbouring tables' suffix (e.g. `addedByProfileUserId`, not `addedById`).
+- FK column names follow the neighbouring tables' suffix (e.g. `addedByProfileUserId`, not `addedById`). An FK to `auth.users` is `authUserId`.
+- A closed set of values (a category) is typed: a `varchar` pinned with `.$type<T>()` to a `const` array, which the encoder narrows with `z.enum`, or a `pgEnum`. Never an untyped string.
 - Name a new table after its siblings (`decisions_vote_drafts` next to `decisions_vote_submissions`) and for what a row holds (`decision_phone_numbers`, not `decision_chat_lines`). Use the words the code already uses (`selections`, not `picks`).
 - Start with the fewest columns. Store the end result (`enrolledAt`), not the method that got there (an attestation hash) or a status you can derive. Add columns when a second process needs them.
 - Reference the stable concept, not an intermediary you derive it from: a taxonomy term, not the boundary the term comes from.
@@ -40,6 +42,8 @@ Sole owner of Drizzle query syntax (filters, relations, `db.query`) and migratio
 - Keep channel and session state (page cursor, last line used) out of a domain table. Put it in its own table, so the domain row works for web and SMS alike.
 - Before you make a column unique, ask what could need a second row later (a second channel on the same decision). When a unique index changes, change the relation too (`r.one` → `r.many`).
 - Add unique indexes on natural keys explicitly. Drizzle won't infer them.
+- Index the read path: the filter column first, then the sort columns, then `id` as the tie-breaker: `(auth_user_id, created_at DESC, id DESC)`. Match the query's direction and nulls order. A plain `DESC` is `NULLS FIRST`, so a `DESC NULLS LAST` index cannot serve `ORDER BY created_at DESC` in order. Check with `EXPLAIN` that no sort node is left.
+- Index a nullable reference column with a partial index, `.where(sql\`organization_id IS NOT NULL\`)`. Rows without the reference are never looked up by it.
 - A unique index must cover every column the service's JS guard checks. If it doesn't, the guard does nothing under concurrency.
 - Decide ON DELETE for every FK. Before you cascade a relationship, ask whether its absence still has to be shown (merged-from history, for example). If it does, keep the edge and add a marker column.
 - Trace the cascade from the row you delete. A child that owns a profile through its own `profileId` does not delete that profile. Delete the owned profiles in the same statement.
@@ -94,6 +98,8 @@ See [references/lessons.md](references/lessons.md) for the PR history behind the
 - [ ] No data backfill inside a migration
 - [ ] New relations in `relations.ts` (v2), none added in `*.sql.ts`
 - [ ] Unique index covers every column the JS guard checks
+- [ ] Indexes match the read path (filter, sort direction, `id`); nullable references use partial indexes
+- [ ] Readers of a new column keep the legacy fallback until the backfill PR
 - [ ] New table is named like its siblings, holds the minimum columns, and keeps session state out
 - [ ] Updates that must not bump the edit date keep `updatedAt` in the `.set()`
 - [ ] ON DELETE chosen deliberately for each new FK

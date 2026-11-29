@@ -43,6 +43,8 @@ Apply these rules to any prose a person reads. Other skills own their formats; f
 - A field holds its value, not a discussion of it. Status `Proposed` is just `Proposed`.
 - Do not describe the template inside the document. Delete any section that only restates the format.
 - Name the specific decisions at stake, not the general problem.
+- Open with the current state in plain words: what Common can do today, what it cannot, and why that matters.
+- Define every term a reader outside the work may not know (`bitfield`, `profile zone`) at first use, or replace it. Cut asides such as "(plus the deprecated `user`)".
 - Context about the change, not the decision, goes in the PR body.
 - An ADR records the target architecture and why. Cut the migration route and in-flight work.
 - One decision per ADR. A premise worth stating gets its own ADR.

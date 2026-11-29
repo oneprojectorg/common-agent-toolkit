@@ -87,6 +87,7 @@ return (
 - A URL param is untrusted input. Clamp or validate it where you read it: `urlSearch.slice(0, PROPOSAL_SEARCH_MAX_LENGTH)`.
 - A URL param never proves the user asked for a write. Replay a deferred action only when this browser stored proof of it (sessionStorage) before the redirect.
 - When you rename a param value, keep the old value as an alias.
+- Two tabs or lists on one page use different param keys (`reviewStatus`, `reviewSort`). A shared key makes one tab's filter change the other.
 - Remove a one-shot flag (`?new=true`) on read with `history: 'replace'`.
 - Let nuqs parsers serialize. Do not hand-roll separator parsing.
 - Every reachable param value has an exit control at every breakpoint.
@@ -123,7 +124,7 @@ return (
 - An effect that writes imperative DOM state also clears it on the other branch. Never put a trailing `{...rest}` spread after your own `ref`.
 - Observe a DOM node through a callback ref into state (`ref={setNode}`), not `ref.current` in an effect.
 - A one-shot callback prop goes in a ref, not in effect deps. Normalize array or object props internally, so callers do not need to memoize. Details: `vercel:react-best-practices`.
-- Wrap `localStorage` access so that a failure degrades to memory with a warning. Storage is shared across tabs, so clear it on the cross-tab auth event (`SIGNED_OUT`), not with a per-tab flag.
+- Wrap `localStorage` access so that a failure degrades to memory with a warning. Storage is shared across tabs, so clear it on the cross-tab auth event (`SIGNED_OUT`), not with a per-tab flag. Browser storage and cookies are shared by every account on the browser: key per-person state by the person (`form-skipped-<formId>-<participantProfileId>`).
 
 ## Skeletons
 

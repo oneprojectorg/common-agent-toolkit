@@ -90,3 +90,4 @@ One line per lesson. Each rule is already in SKILL.md unless it is listed here o
 - The SUBMIT handler deleted the ballot draft before the submission was saved, so a failed step lost the draft (PR #2392)
 - Replacing `check-known-number` with `resolve-signup-context` stranded signups parked across the deploy; a compatible path was added (PR #2481). The same risk was flagged for new `phases` step results (PR #2429) and renamed AGREE steps (PR #2551)
 - A personal data export scheduled file deletion only after its status write, so a failed write kept the file; expiry now follows the upload (PR #2487)
+- `phasesOnWire` used a suffix the codebase does not have (PR #2429). A written-rows variable reused the input name `phases`, and the locking writer was asked to become `writePhasesWithLock` (PR #2430)
