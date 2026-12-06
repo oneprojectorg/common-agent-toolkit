@@ -91,3 +91,5 @@ One line per lesson. Each rule is already in SKILL.md unless it is listed here o
 - Replacing `check-known-number` with `resolve-signup-context` stranded signups parked across the deploy; a compatible path was added (PR #2481). The same risk was flagged for new `phases` step results (PR #2429) and renamed AGREE steps (PR #2551)
 - A personal data export scheduled file deletion only after its status write, so a failed write kept the file; expiry now follows the upload (PR #2487)
 - `phasesOnWire` used a suffix the codebase does not have (PR #2429). A written-rows variable reused the input name `phases`, and the locking writer was asked to become `writePhasesWithLock` (PR #2430)
+- A locale column retyped the locale list as a literal union; it now derives its type from `SUPPORTED_LOCALES` (PR #2844). A schema comment quoted the `Participant N` pseudonym, which is decision-specific UI copy (PR #2427)
+- An eager SMS enrolment read had no rejection handler until it was awaited (PR #2883). SMS analytics held the reply on a slow PostHog flush and counted retried events twice; the flush got a 1 s deadline and events a dedupe key (PR #2852)

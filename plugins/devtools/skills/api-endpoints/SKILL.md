@@ -64,6 +64,7 @@ export const listRolesRouter = router({
 - Lists return `paginated(item)` (`{ items, next }`) or `list(item)` from `@op/common/client`. Add metadata with `.extend({ total })` (ADR-0003).
 - Build encoders from `createSelectSchema(table)` and `.extend()` them for computed fields. Some encoders duplicate deliberately (`encoders/resources.ts`); read the header comment before collapsing one.
 - Output parsing strips unlisted fields silently. When a service adds a field, update every encoder it flows through and add a test that the field survives.
+- The app persists the query cache in the browser. When an output field changes meaning (a total now in another currency), bump the `buster` in `TRPCProvider`. Otherwise a client shows the old cached value after the deploy.
 - Narrowing an output `z.enum` breaks decoding of existing rows. Confirm no rows hold the old values, or add `.catch()`.
 - Keep list encoders slim: omit heavy fields (document content, counts) and ship a server-side preview (`buildProposalListPreview`). Add a slim procedure rather than widening the heavy one.
 - When an endpoint renders the same client type as a sibling, reuse the sibling's output schema.

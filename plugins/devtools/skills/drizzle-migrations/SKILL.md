@@ -26,7 +26,8 @@ Sole owner of Drizzle query syntax (filters, relations, `db.query`) and migratio
 - Order is a high-water mark by folder timestamp. A migration timestamped before the last applied one is skipped silently. After a rebase, regenerate or rename it so it sorts last.
 - Never edit or delete a migration that has been merged. Write a corrective one. `pnpm check-migrations` (`scripts/migrationsCheck.ts`) rejects staged M/D on migration SQL. Don't bypass it.
 - One concern per migration. Keep unrelated schema changes out.
-- A data backfill is not a migration. Ship it as a standalone ops script you can run, inspect and re-run per environment. Keep migrations to DDL.
+- A data backfill is not a migration. Ship it as a standalone ops script you can run, inspect and re-run per environment. Keep migrations to DDL. Decline a bot finding that asks to move a backfill into the migration.
+- Before you write a change to existing production rows (a backfill, the first run of a sweep cron), write the read-only query that lists the rows it would change, so the team can run it in production first. If no rows match, do not ship the change.
 - Migrations run in the API's `build:prod` before the new deployment is promoted, so the previous deployment keeps writing rows without a new column for a while. Readers of the new column keep the legacy fallback. Switch them to the column alone in a later PR, together with the backfill.
 - Skip defensive `IF NOT EXISTS` guards unless you have a concrete reason.
 - An update that must keep the edit date sets `updatedAt: sql\`${table.updatedAt}\``. The shared `timestamps.updatedAt` has `$onUpdate`, so any `.set()` without it stamps now. Don't write back a value you read earlier; a concurrent edit is lost.
@@ -37,6 +38,7 @@ Sole owner of Drizzle query syntax (filters, relations, `db.query`) and migratio
 - A closed set of values (a category) is typed: a `varchar` pinned with `.$type<T>()` to a `const` array, which the encoder narrows with `z.enum`, or a `pgEnum`. Never an untyped string.
 - Name a new table after its siblings (`decisions_vote_drafts` next to `decisions_vote_submissions`) and for what a row holds (`decision_phone_numbers`, not `decision_chat_lines`). Use the words the code already uses (`selections`, not `picks`).
 - Start with the fewest columns. Store the end result (`enrolledAt`), not the method that got there (an attestation hash) or a status you can derive. Add columns when a second process needs them.
+- Do not add a counter or cursor column (the next participant number on a process) that a query over existing rows can compute (`max(...) + 1` under the lock you already hold). The column needs a backfill and has to stay in sync with every writer.
 - Reference the stable concept, not an intermediary you derive it from: a taxonomy term, not the boundary the term comes from.
 - A set of rows a record points at is a child table with FKs, shaped like its sibling (`decisions_vote_draft_proposals` mirrors `decisions_vote_proposals`). Not a jsonb array of ids.
 - Keep channel and session state (page cursor, last line used) out of a domain table. Put it in its own table, so the domain row works for web and SMS alike.
@@ -95,7 +97,8 @@ See [references/lessons.md](references/lessons.md) for the PR history behind the
 - [ ] Schema change has a generated migration; SQL read for destructive ops
 - [ ] No `pnpm w:db migrate`; no edits/deletes to merged migrations
 - [ ] Migration timestamp sorts after the latest on `dev`
-- [ ] No data backfill inside a migration
+- [ ] No data backfill inside a migration; a change to existing rows comes with a preview query
+- [ ] No counter or cursor column that a query can compute
 - [ ] New relations in `relations.ts` (v2), none added in `*.sql.ts`
 - [ ] Unique index covers every column the JS guard checks
 - [ ] Indexes match the read path (filter, sort direction, `id`); nullable references use partial indexes

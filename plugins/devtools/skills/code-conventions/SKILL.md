@@ -75,7 +75,7 @@ Past review incidents, one line each: [references/lessons.md](references/lessons
 - Domain strings that cross a boundary use an enum or a Zod literal union. Extract unclear numbers (`MILLISECONDS_PER_DAY`).
 - A value the deployment can configure is config with a default, not a constant (`AUTH_EMAIL_OTP_LENGTH` in `packages/core/src/config.ts`). Find every copy of the old assumption, including UI copy.
 - A feature flag is decided by PostHog, and forced on only in development and E2E (`areFeatureFlagsForcedOn()`). Do not add an env-var override. It needs a redeploy and is one more variable to maintain.
-- Derive lists from their source (locales, slugs, entity types). Do not retype them.
+- Derive lists from their source (locales, slugs, entity types). Do not retype them. Derive the union type from the same `const` array: `(typeof SUPPORTED_LOCALES)[number]`, not a hand-written literal union.
 - No `if (x) foo();`. Always use braces.
 
 ## Composition and reuse
@@ -120,6 +120,8 @@ Common errors live in `packages/common/src/utils/error/index.ts`:
 - A retried step reaches the same result as the first attempt. Don't write the state the step branches on before its result is recorded; clear it in a later step. If a retry finds its write already applied, still run the follow-ups.
 - A deploy can resume a run on step results that the old code saved. Do not rename a step or add a required field to its result in place. Keep the old step id and shape, or add a new step and keep a path that still reads the old result.
 - An Inngest event id names the occurrence that caused it (the inbound message), not the row it changes. Inngest drops a repeated id, so `vote-revised-${voteSubmissionId}` loses the second revision.
+- Analytics never delays a reply: race its flush against a short deadline. An analytics event sent from a step that can retry carries a dedupe key from the occurrence, so a retry does not count twice.
+- A promise you start early and `await` later gets its rejection handler when you create it. A rejection before the `await` is an unhandled rejection.
 - When an optional part of a result fails (a signed URL, a locale lookup), return the main result without it. Log the failure, and time-box the read if the caller has a deadline. Fail closed is for security and gating values, not for decoration.
 
 ## Guards and inputs
@@ -163,6 +165,7 @@ Common's `CLAUDE.md` owns the basics: `@op/logging` on the server (`ctx.logger` 
 - A doc comment you keep documents the symbol and its params. It does not narrate your change.
 - A prop or param doc is one line: what it is, and what leaving it out does (`/** Translated hover content naming recent likers. Omit for no tooltip. */`). Why the package is built that way does not go there.
 - Do not import charged or neighbouring-domain terms into a general mechanism.
+- A schema or column comment does not quote current UI copy (the `Participant N` display name). The copy changes and the comment goes stale.
 - Before you push, reread each comment. If the line below says the same thing, delete the comment.
 - A migration that moves code is the time to fix carried-over debt (debug logs, lost guards), or to say in the PR that you kept it on purpose.
 - Prose style: `technical-writing`.

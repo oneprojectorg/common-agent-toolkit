@@ -45,6 +45,8 @@ Apply these rules to any prose a person reads. Other skills own their formats; f
 - Name the specific decisions at stake, not the general problem.
 - Open with the current state in plain words: what Common can do today, what it cannot, and why that matters.
 - Define every term a reader outside the work may not know (`bitfield`, `profile zone`) at first use, or replace it. Cut asides such as "(plus the deprecated `user`)".
+- An ADR that adds or changes tables includes a mermaid `erDiagram` of them.
+- State the practical effect of each decision on the people who use it: what an admin can do afterwards that they could not before, and what they cannot undo.
 - Context about the change, not the decision, goes in the PR body.
 - An ADR records the target architecture and why. Cut the migration route and in-flight work.
 - One decision per ADR. A premise worth stating gets its own ADR.
@@ -67,6 +69,7 @@ Past review incidents: [references/lessons.md](references/lessons.md).
 - [ ] One word per meaning across the document
 - [ ] No banned phrase, intro or outro
 - [ ] Structured docs: no template explanation, no migration route, nothing undecided
+- [ ] ADRs with schema changes have an `erDiagram`; each decision states its practical effect
 - [ ] New ADR is a `draft-*.md` per `docs/adr/README.md`; no hand-picked number
 - [ ] Every script, file, export and example the document names exists and resolves
 - [ ] TSDoc has no type restatement or `@throws`
