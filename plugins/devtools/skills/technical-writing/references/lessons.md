@@ -12,3 +12,4 @@
 - An example scoped `t` to one namespace and read a key from another; check examples resolve (PR #2082)
 - TSDoc on types, interfaces, enums and `@throws` was rejected as restating the code (PR #2075)
 - ADR 0021 opened with phrasing the reviewer called "LLM speak" and used `bitfield` and "Profile zone" with no definition; state the current gap plainly and define each term (PR #2530)
+- ADR 0024 (direct permissions on a profile member) left the reviewer unsure what "a grant with no role" meant and what an admin could do after it, and asked for an entity diagram (PR #2891)

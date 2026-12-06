@@ -101,6 +101,7 @@ const { parentProfileId } = await assertCollectionAccess({ user, collectionId, p
 - Paginated services return `Paginated<T>` (`{ items, next }`) from `@op/common` (ADR-0003).
 - The cursor carries an id tie-breaker: `orderBy [desc(createdAt), desc(id)]`, compared lexicographically.
 - Gate the next cursor on `cursorValue != null`, not truthiness (a score of 0 is valid).
+- When the sort column is nullable, the branch for a null cursor value keeps `isNull(column)` next to the id comparison. Without it, rows with a value come back on a later page.
 - A `timestamptz` cursor carries the full string. A JS `Date` drops microseconds, so the equality arm never matches and the id tie-breaker never engages.
 - Cap a list in SQL (`limit` plus a cursor). Do not read every row and slice in JS.
 - A list read marks an item it cannot derive (unreadable document, invalid cost) as unavailable instead of failing the whole page. Keep the strict check on the write that depends on it.

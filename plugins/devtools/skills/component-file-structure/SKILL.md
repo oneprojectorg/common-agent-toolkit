@@ -68,6 +68,7 @@ return (
 - A toggle that opens a confirm dialog keeps a pending value until confirm or cancel.
 - A save sends only the fields the user edited, not a snapshot of the loaded record. A snapshot overwrites a newer value another admin saved, and drops another section's pending edit.
 - Optimistic saves: `await` the query's `cancel()` before you write the cache. Never write a response over a newer optimistic value. Send saves to one row in click order, and invalidate when the last one settles.
+- While a save is in flight, compare the draft with the value the save sent, not with the last saved value. When the save settles, clear the draft only if it still equals what was sent. Otherwise an edit or undo made during the save is lost.
 - Close a controlled dialog through its `onOpenChange` handler, so its reset runs. Setting `open` to `false` skips it.
 - An open editor stays mounted when the condition that offered it changes (an avatar upload makes the profile no longer bare).
 - A selection drops ids that leave the server list once the list settles (`!isFetching`). Otherwise submit fails on a pick the user cannot see.
@@ -75,7 +76,7 @@ return (
 - The enablement predicate covers every condition the server rejects on. When you add a rejection to a service, update every surface that offers the action.
 - Mirror a server batch cap (`max(500)`) in the control that builds the batch. Import the constant from `@op/common`.
 - The server reports a state transition (for example it returns `didPublish`). Do not infer one from cached client state.
-- Announce success (toast, live region) only after the write resolves. A hook that fires a write returns its result, so the caller can show the failure copy.
+- Announce success (toast, live region) only after the write resolves. A hook that fires a write returns its result, so the caller can show the failure copy. A write that fails after its dialog closed still reports the failure, with a toast.
 - An irreversible dialog derives its counts from live data on every render. A retry submits what the list holds now.
 - Build a multi-step form's submit payload from the persisted store, not from local state.
 - A hook that mutates and then navigates takes a `navigateTo` / `onSuccess` callback. It does not hard-code a route. Wrap follow-up navigation in `startTransition`.
@@ -143,6 +144,7 @@ return (
 - [ ] RSC uses `createServerUtils()` + `HydrationBoundary`. No duplicate client fetch. No swallowed server errors
 - [ ] No client-side filtering or sorting of paged data. No unexplained query-default overrides
 - [ ] Mutation errors go in `onError`. Triggers are disabled while pending. The enablement predicate matches every server rejection
+- [ ] A settling save clears the draft only if it still equals what the save sent
 - [ ] No `toast.error(error.message)`
 - [ ] URL params are read with nuqs, clamped or validated on read, and renamed values keep aliases
 - [ ] No flattened entity props, no show/hide boolean props, no props that silently do nothing

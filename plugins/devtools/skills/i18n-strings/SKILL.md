@@ -53,6 +53,7 @@ const t2 = await getTranslations('decisions'); // request-scoped call
 - A noun and a verb with the same English spelling ("Review", "Vote") get two keys.
 - Use a literal key with interpolation, never concatenation (`t('Hello ' + name)`).
 - Add every new key to every locale, at the same position, with a real translation, not English.
+- When a noun changes, update the words that agree with it in every locale: articles, adjectives and verbs take its gender and number ("Hacer público" after a masculine noun).
 - Delete orphaned keys from every locale in the same PR. First check whether any value from the database is translated as a key (for example a persisted phase name).
 - When you repoint an existing key at a new case, read its value in every dictionary, not only `en.json`. A different meaning usually needs its own key.
 - A missing key renders as the raw key with no interpolation. That is invisible in an `aria-label`.

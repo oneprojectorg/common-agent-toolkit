@@ -34,6 +34,7 @@ description: "Scope, branches, commits and PRs: one task per PR, branch off orig
 Stack when a task is large (more than about 400 changed lines) or splits into layers that each review on their own (schema → service → API → UI). Each slice must do something observable; a slice that only adds a helper with no caller goes into the PR that calls it.
 
 - Stack only what depends on the slice below. A change nothing depends on (an independent migration) goes straight on `dev`. Put a dependency at the **bottom**, never mid-stack.
+- A schema change goes in its own PR, under the service and UI work. Reviewers check the data model alone, and once it merges the preview deployment can test the rest.
 - The bottom PR targets `dev`. Each PR above uses the slice below it as its base.
 
 Flow. The repo's default branch is `dev`, so `gh stack init` needs no `--base`. Do not pass `--base dev`: the hook blocks a `gh` command that names `dev`.
@@ -85,4 +86,5 @@ Past review incidents: [references/lessons.md](references/lessons.md).
 - [ ] PR is a draft against `dev` (or the slice below, in a stack)
 - [ ] Each stacked slice depends on the one below and does something observable on its own
 - [ ] Independent changes (such as a standalone migration) are not mid-stack
+- [ ] Schema changes are in their own PR, not mixed with service and UI work
 - [ ] No `CLAUDE_RELEASE=1` outside the release flow; no force-push to a shared branch

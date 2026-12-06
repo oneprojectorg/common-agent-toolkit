@@ -55,6 +55,8 @@ Factories and data managers live in `packages/common/testing` (`helpers/Test*Dat
 - **Vitest does not type-check.** Run the package typecheck after you edit a test. A literal passed to a narrowly typed helper fails the excess-property check, so type the fixture as the domain type (`PhaseRules`).
 - **Validate a test-only env override** (parse to the expected type) before it reaches a shell command.
 
+- **Clean up what the test creates.** Deleting the test user removes only its memberships. Register cleanup (`onTestFinished`) for each organization or profile the code under test creates.
+
 ## What a test must prove
 
 - **A regression test fails before the fix, for the bug's reason.** If it passes on the unpatched code, it does not cover the bug.

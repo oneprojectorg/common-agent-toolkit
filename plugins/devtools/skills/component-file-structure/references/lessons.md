@@ -72,3 +72,4 @@ One line per lesson. Each one gives the incident behind a rule in SKILL.md.
 - `ProposalContributingIdeas` only called a hook and passed its values to `ContributingIdeas`; the child now reads the proposal from context (PR #2474, #2475)
 - The All proposals tab and the review tab shared URL keys, so a filter on one changed the other; each tab now has its own keys (PR #2572)
 - A form-skip cookie keyed only by form id hid the form from the next person on the same browser; the key now includes the participant profile id (PR #2684)
+- Four editors lost an edit or an undo made while a save was in flight: they compared the draft with the last saved value, or cleared it in the save's callbacks (PR #2415, #2637, #2714, #2781). A phase invite that failed after its dialog closed showed nothing; it now shows a toast (PR #2936)

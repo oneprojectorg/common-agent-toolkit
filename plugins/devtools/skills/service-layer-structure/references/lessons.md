@@ -49,3 +49,4 @@
 - Two export requests both passed `findRunningExport` and one job was skipped; the claim became `SET NX`, the release a compare-and-delete Lua script, and a failed `event.send` releases the claim (PR #2487)
 - `updatePhase` checked phase dates but `updateDecisionInstance`, which writes the same rows, did not; it now runs the check on the phases whose dates changed (PR #2689)
 - A draft with several sources on the page ran its submit checks once per source; drafts are now deduplicated by `id` first (PR #2726)
+- Ranked results repeated across pages: the null-cursor branch compared only the id and did not keep `isNull(selectionRank)` (PR #2766)
