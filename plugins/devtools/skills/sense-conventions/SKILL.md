@@ -27,6 +27,8 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - A JS media query paired with a Tailwind breakpoint is its exact complement: `not all and (min-width: 640px)`. `max-width: 640px` overlaps `sm:` at 640px.
 - `tailwind-merge` discards the losing class of a conflicting pair (for example `cursor-default cursor-pointer`). Delete the dead class.
 - A child's `opacity-100` cannot undo an ancestor's `opacity-50`. Dim the siblings with colour tokens instead.
+- A fixed-width popover or menu is capped at the screen (`max-w-(--available-width)`). A `min-w-*` on a truncating title stops it from truncating at 320px. Check 320px.
+- Reduced motion also skips the JS waits that pace an animation (`prefersReducedMotion()`), not only the CSS.
 
 ## Accessibility beyond the four obligations
 
@@ -62,6 +64,7 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - No `next/*` imports. Take a render or slot prop and let the app inject `next/image`.
 - No `t()`. Copy comes in as props, grouped in one `copy` object when there are several strings.
 - Delete `rtl:space-x-reverse` if the shadcn CLI emits it.
+- Pure helpers (date math) go in a utility module, not the component file.
 - A story is part of the change. Stories follow the token and accessibility rules too (label every input).
 
 ## Labels, headings, images

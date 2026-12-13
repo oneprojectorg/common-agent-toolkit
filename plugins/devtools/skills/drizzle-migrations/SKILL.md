@@ -29,6 +29,7 @@ Sole owner of Drizzle query syntax (filters, relations, `db.query`) and migratio
 - A data backfill is not a migration. Ship it as a standalone ops script you can run, inspect and re-run per environment. Keep migrations to DDL. Decline a bot finding that asks to move a backfill into the migration.
 - Before you write a change to existing production rows (a backfill, the first run of a sweep cron), write the read-only query that lists the rows it would change, so the team can run it in production first. If no rows match, do not ship the change.
 - Migrations run in the API's `build:prod` before the new deployment is promoted, so the previous deployment keeps writing rows without a new column for a while. Readers of the new column keep the legacy fallback. Switch them to the column alone in a later PR, together with the backfill.
+- Keep a sync between tables in service code, in the write's transaction, not in a database trigger.
 - Skip defensive `IF NOT EXISTS` guards unless you have a concrete reason.
 - An update that must keep the edit date sets `updatedAt: sql\`${table.updatedAt}\``. The shared `timestamps.updatedAt` has `$onUpdate`, so any `.set()` without it stamps now. Don't write back a value you read earlier; a concurrent edit is lost.
 

@@ -58,6 +58,7 @@ Supabase Realtime doesn't replay. Broadcasts sent before the client subscribes, 
 - If a query waits on a background job that can finish before the subscription is live, the client needs a re-read on subscribe, not a longer timeout. Making that app-wide is its own change.
 - Workflows broadcast intermediate states, or send a heartbeat. Otherwise a client's silence timeout turns into a total-duration cap.
 - A client timeout doesn't stop the job. Make sure its result can still be reached afterwards.
+- A job that writes rows an open list reads publishes their channel itself, after its last write (`reconcileReviewAssignmentsOnRoleChange` publishes `reviewAssignments`). The request's registration fires before the job runs, so it refetches the old rows.
 
 ## Client registry
 

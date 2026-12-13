@@ -71,6 +71,10 @@ Factories and data managers live in `packages/common/testing` (`helpers/Test*Dat
 - **Cover a boundary the mocks erase** with one integration case: a value two systems format differently (GoTrue stores a phone without `+`, Twilio sends `+`), or provider semantics a test double skips (`@inngest/test` does not run `debounce` or `singleton`).
 - **Test a new request entry point through its real parse path**: raw body in, status code out (valid, missing signature, tampered body, missing secret).
 - **Use a real parser** (`csv-parse/sync`, strict) to read a structured artifact in an assertion. Do not hand-roll one.
+- **Force the failure an atomicity claim is about.** Make the second write fail and assert the first rolled back.
+- **Seed the actor a case needs.** An empty result proves nothing when it depends on an incidental fixture (the creator as the only reviewer).
+- **Run the interleaving a race fix closes**: the late insert after the resolve, two submits at once.
+- **A story's `play` asserts the property the story documents** (the width, not only the focus).
 - A comment that says what a test covers must match its assertions.
 
 ## Access-tier gating (`describeAccessTierGating`)

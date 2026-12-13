@@ -84,6 +84,12 @@ const { parentProfileId } = await assertCollectionAccess({ user, collectionId, p
 - For inserts, the unique index has to cover every column the JS check covers (see drizzle-migrations). A relationship invariant (no cycles, no chains, one edge per pair) needs an advisory lock over the sorted id pair.
 - A dedup or in-progress row written before an external call must be either written after success, rolled back by the transaction, or marked retryable and checked by the early return. Never catch and move on. A Redis claim is a `SET NX`; release it with one atomic compare-and-delete, never a read then a delete. If the send after the claim fails or its reply times out, release the claim before you rethrow.
 - A new write path to an entity runs every validation and side effect of its existing writer: the date checks, cache invalidation after commit (`invalidateDecisionInstance`), transition rescheduling, channel publish. Diff the new path against the old writer.
+- A row that a later step inserts (a needs-action notification, a reminder) re-checks its precondition at the insert, in a transaction that takes the lock the resolving write takes (`FOR SHARE` against its `FOR UPDATE`). A resolve that updates existing rows misses a row inserted after it, and a check in an earlier step reads stale state.
+- A check over sibling rows ("is this the reviewer's last open review") locks the set, not one row. Two submits from two tabs each see the other as open. Every writer of a row takes the same lock before it writes, or they deadlock (`40P01`).
+- A replace that deletes the other open rows deletes only older ones, by a stable order (`createdAt`, `id`). Two runs that each delete "every other row" erase each other.
+- An event carries the id of the row it reports (`reactionId`, `relationshipId`). A handler that finds the row again by post and person attaches a like, unlike, like to the newest row and notifies twice. Keep the old lookup for events queued before the deploy.
+- A change that grants a permission indirectly (a rules edit, an `inviteOnly` flip) sends the same follow-up event as the direct grant, so the derived rows (review assignments) are written.
+- Every helper that runs inside a transaction takes the transaction client, fallbacks included. A helper on the global `db` waits for a second connection while the transaction holds the first.
 - Deduplicate ids before per-item checks. A row reached through several edges is checked once; keep every edge in the response.
 
 ## Validation and bounds
@@ -135,6 +141,8 @@ See [references/lessons.md](references/lessons.md) for the PR history behind the
 - [ ] Multi-row writes in a transaction; locks via `lockX`, sorted, matching the concurrent writer
 - [ ] Guard inputs re-read inside the transaction; gates re-asserted in the write's `WHERE`
 - [ ] Every write path to an entity runs the same validation and side effects
+- [ ] Late inserts re-check their precondition under the resolver's lock; replaces delete only older rows
+- [ ] Events carry the id of the exact row they report; helpers in a transaction take `tx`
 - [ ] Zero-rows / lock-miss paths surfaced with their own error
 - [ ] Claims taken atomically, released by compare-and-delete, and released when the following send fails
 - [ ] Byte caps use `TextEncoder`; tightened bounds accept stored rows

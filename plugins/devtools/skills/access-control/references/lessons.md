@@ -27,3 +27,4 @@
 - A bare SHOW on a private decision's line quoted the stored slug in its not-found reply, so a non-member learned it; the reply now echoes only a slug the texter typed (PR #2381)
 - Voting progress counted only directly assigned roles, so a vote cast through the public grant moved no turnout; getProfileIdsWithDecisionPermission now reports the public grant (PR #2371)
 - SMS reset and describe scripts found the account through `users.current_profile_id`, which targets the switched-to organization; switched to `users.profile_id` (PR #2395)
+- Notifications kept showing a comment excerpt or proposal title after moderation, deletion or takedown hid the source, and linked authors to a taken-down proposal; reads now check every source row (PR #2708, #2709, #3130, #3154)

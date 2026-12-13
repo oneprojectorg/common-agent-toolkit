@@ -50,3 +50,5 @@
 - `updatePhase` checked phase dates but `updateDecisionInstance`, which writes the same rows, did not; it now runs the check on the phases whose dates changed (PR #2689)
 - A draft with several sources on the page ran its submit checks once per source; drafts are now deduplicated by `id` first (PR #2726)
 - Ranked results repeated across pages: the null-cursor branch compared only the id and did not keep `isNull(selectionRank)` (PR #2766)
+- Notification rows for revision requests, review-again, reminders and invites were inserted in a later pipeline step than the state check, so a resolve that ran in between missed them; each insert now re-checks the state under the resolver's lock, and two reminder runs keep the newest row (PR #3121, #3122, #3127, #3128, #3138, #3140, #3158, #3159)
+- Like and follow events found their row again by post and person, so a like, unlike, like notified twice; the events now carry `reactionId` / `relationshipId` (PR #3117, #3162, #3165). A voter-budget fallback read on the global `db` inside a save's transaction (PR #2979)

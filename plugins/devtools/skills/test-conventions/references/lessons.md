@@ -42,3 +42,4 @@
 - New SMS voting unique indexes and CHECKs got DB tests that insert a violating row (PR #2399)
 - `gotoUntilVisible` could wait 60s inside a 60s test, so a real failure surfaced as a test timeout; the tests now set their own timeout (PR #2424)
 - A `createOrganization` test left its organization and profile in the test database, because only the caller's personal profile was registered for cleanup (PR #2760)
+- An outbox test passed even with the write off the transaction, a `none` policy test relied on the creator being a reviewer, and a width story checked only focus; each now forces or seeds what it claims (PR #3116, #3050, #3008)
