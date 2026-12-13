@@ -30,6 +30,7 @@ const t2 = await getTranslations('decisions'); // request-scoped call
 ## What counts as user-facing
 
 - Visible text, toasts (title and description), empty states, validation messages.
+- Copy on a stored row (a notification) stays true in every later state of its source. "While we review it" is wrong once the review is done.
 - `aria-label`, `aria-description`, `aria-valuetext`, `placeholder`, `title`, `alt`, and strings used for typeahead or filtering.
 - Copy passed to `@op/sense` components. Sense ships English defaults and never calls `t()`, so the app call site is the only place that can translate it.
 - Hooks translate their own toast copy with `useTranslations()`. Translate every string in one surface, so no toast mixes languages.

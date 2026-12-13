@@ -25,3 +25,4 @@ One line per lesson. Each one gives the incident behind a rule in SKILL.md.
 - `clipSmsText` ended in `…`, which split SMS into 70-character UCS-2 segments (PR #2199)
 - A phone number and a phase name were inserted into Arabic sentences without `<bdi>` (PR #2255, #2242)
 - Renaming the decision noun left `admin.makePublicAction` in the old gender in es and fr (PR #2908)
+- Flag notifications said content was hidden "while we review it" and stayed after the review confirmed the flag (PR #3154)

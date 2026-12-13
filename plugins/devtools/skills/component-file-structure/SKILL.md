@@ -30,6 +30,7 @@ Past review incidents, one line each: [references/lessons.md](references/lessons
 - `APIErrorBoundary` matches `error.data?.httpStatus`, then `default`, and otherwise re-throws. Use `{ default: () => null }` to drop a widget silently.
 - An error boundary around a non-suspense `useQuery` catches nothing (`throwOnError` defaults to false). Handle the settled error state instead.
 - "State unknown" is `data === undefined`, not `isError`. Otherwise a pending first fetch renders controls that look settled and are interactive.
+- Cached data is not an answer for a gate while the query refetches or after it failed. A gate that skips a warning or a send also checks `isFetching` and `isError`. An unknown count is not zero.
 - Choose a loading default that matches the settled state, or suspend. A flag computed from `undefined` data flashes.
 - Two async results folded into one state track status per request. One success must not hide the other's failure.
 - A query that shapes another query's input (filter terms) renders the error state when it fails. It never falls through to the unfiltered result.
@@ -70,6 +71,9 @@ return (
 - Optimistic saves: `await` the query's `cancel()` before you write the cache. Never write a response over a newer optimistic value. Send saves to one row in click order, and invalidate when the last one settles.
 - While a save is in flight, compare the draft with the value the save sent, not with the last saved value. When the save settles, clear the draft only if it still equals what was sent. Otherwise an edit or undo made during the save is lost.
 - Close a controlled dialog through its `onOpenChange` handler, so its reset runs. Setting `open` to `false` skips it.
+- A confirm dialog stays open until the user confirms or cancels when the data behind it changes. Close it only when the change itself is gone, and re-check the gate inside the save.
+- Work a dialog started (a print, an upload) is cancelled when the dialog closes, or the dialog refuses dismissal until the work finishes.
+- A follow-up write that must run goes in the hook-level `onSuccess` or the same `mutationFn`. A per-call `mutate(…, { onSuccess })` does not run after the component unmounts.
 - An open editor stays mounted when the condition that offered it changes (an avatar upload makes the profile no longer bare).
 - A selection drops ids that leave the server list once the list settles (`!isFetching`). Otherwise submit fails on a pick the user cannot see.
 - Do not enable an action until its payload has loaded.

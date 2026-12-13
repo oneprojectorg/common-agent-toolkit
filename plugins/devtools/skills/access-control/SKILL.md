@@ -56,6 +56,7 @@ The library is the `access-zones` npm package, wrapped in `packages/common/src/s
 - **"Least privileged" defaults**: test every grant that makes a role privileged (profile admin as well as decisions admin). Don't derive the default from a reordered first page.
 - **Holder lists match the assert**: a query that lists who holds a permission (eligible voters, reviewers) counts every grant the assert accepts, including the `GLOBAL_USER_PUBLIC` grant.
 - **Field redaction travels with the field**: reuse the canonical helper (`isAnonymousAuthor` / `proposalAuthorRelation` in `decision/proposalAuthor.ts`) and never re-select raw `profiles.name` / `avatarImage` for authors. When you notice copies, extract them.
+- **Stored snapshots follow their source**: a row that saved an excerpt or title (a notification) checks at read that every source it names still exists and is not flagged, deleted or taken down (`moderationDetachedAt`), in the list and the unread count. Leave out a link the reader cannot open.
 - **Broadening user/profile reads**: strip email, phone, `isAnonymous` and roles at the encoder. Owner-only fields go on a conditional `.extend()` (`encoders/posts.ts`). Default to the narrower shape. A procedure tier doesn't filter fields.
 - **A new internal profile type is excluded in the query.** `listProfiles` and `searchProfiles` filter it in SQL, also when `types` is omitted. A post-filter breaks pagination.
 - **An aggregate shown to everyone counts only rows readable by everyone** (present, not draft, visible, not flagged). A restricted source must not move a public number.
@@ -94,5 +95,6 @@ See [references/lessons.md](references/lessons.md) for the PR history behind the
 - [ ] Second paths to a resource repeat all preconditions of the first
 - [ ] No legacy org-fallback grant copied into new writes
 - [ ] New person/author reads reuse the redacting helper; sensitive fields stripped at the encoder
+- [ ] Saved excerpts and titles are hidden when their source is deleted, flagged or taken down
 - [ ] Role caches invalidated on every role/membership mutation
 - [ ] UI gates individual actions, matches server owner-or-admin rule, and doesn't re-derive server rules

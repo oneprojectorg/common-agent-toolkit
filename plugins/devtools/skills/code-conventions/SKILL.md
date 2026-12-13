@@ -118,9 +118,9 @@ Common errors live in `packages/common/src/utils/error/index.ts`:
 - The retry unit matches the side-effect unit. Use one `step.run` per batch, or a counted, logged gap with a follow-up. Never re-send to recipients who already got the message.
 - In a durable step, re-read a precondition for a side effect in the step that performs it. A provider result of `rejected` is a failure: throw. Do not only log it.
 - A retried step reaches the same result as the first attempt. Don't write the state the step branches on before its result is recorded; clear it in a later step. If a retry finds its write already applied, still run the follow-ups.
-- A deploy can resume a run on step results that the old code saved. Do not rename a step or add a required field to its result in place. Keep the old step id and shape, or add a new step and keep a path that still reads the old result.
+- A deploy can resume a run on step results that the old code saved. Do not rename a step or add a required field to its result in place. Keep the old step id and shape, or add a new step and keep a path that still reads the old result. The same holds for an event schema and a stored record: a new event field is optional, with a path for events queued before the deploy, and a stored enum keeps every value that live records hold.
 - An Inngest event id names the occurrence that caused it (the inbound message), not the row it changes. Inngest drops a repeated id, so `vote-revised-${voteSubmissionId}` loses the second revision.
-- Analytics never delays a reply: race its flush against a short deadline. An analytics event sent from a step that can retry carries a dedupe key from the occurrence, so a retry does not count twice.
+- Analytics never delays a reply: race its flush against a short deadline. Flush in a `finally`, so a request that fails still sends what it captured. An analytics event sent from a step that can retry carries a dedupe key from the occurrence, so a retry does not count twice.
 - A promise you start early and `await` later gets its rejection handler when you create it. A rejection before the `await` is an unhandled rejection.
 - When an optional part of a result fails (a signed URL, a locale lookup), return the main result without it. Log the failure, and time-box the read if the caller has a deadline. Fail closed is for security and gating values, not for decoration.
 
@@ -133,7 +133,8 @@ Common errors live in `packages/common/src/utils/error/index.ts`:
 - Order destructive multi-step cleanup so that a partial failure leaves the safer residue. Delete what a write replaces (a ballot draft) only after the write succeeds. Schedule the expiry of a stored file right after its upload, before any later status write that can fail.
 - Fix the encoding, not the symptom. Make the representation unambiguous at the source. Reject an invalid value at the write, not with a render-side default.
 - Store a state as an explicit field. Never infer it from text a person can edit (a display name that matches `Participant N`).
-- A `??` fallback cannot tell "cleared" from "not resolved". Return a tagged result.
+- A `??` fallback cannot tell "cleared" from "not resolved". Return a tagged result. A lookup that failed and a lookup that found nothing return different values, or the failure takes the "none" branch.
+- A `switch` over a union ends with a `never` check, so a new variant fails typecheck instead of rendering nothing.
 - A uniqueness fallback loops (`while (used.has(name))`), because the generated name can collide too.
 - Do not change the case of text that a person wrote.
 - A confirmation applies to what you showed. Store the target id when you prompt, and compare it at confirm. If it changed, prompt again.
@@ -152,6 +153,7 @@ Common's `CLAUDE.md` owns the basics: `@op/logging` on the server (`ctx.logger` 
 - Log a caught error as `logger.error('What failed', { error, proposalId })`. Pass the error object under the `error` key.
 - Choose the level by severity: `error` for an unexpected state, `warn` for an expected or recoverable gap, `info` for normal flow. Do not convert `console.*` 1:1.
 - Do not put personal identifiers in your own fields: email, phone, IP, token, request body, a raw request URL, a storage path (it holds the uploaded filename). Log a stored id (`requestId`, `messageSid`) or a count instead. The logger redacts emails and phones in attributes, but that is a backstop, not permission.
+- A job that gives up after its last retry logs `logger.error` and sets a span attribute that an alert keys on (`outbox.exhausted`). A give-up nobody is alerted to loses the event.
 - Import the logger singleton. Do not pass it through params.
 - `console` is correct only outside the app runtime: `scripts/`, `services/db` migrate and seed entry points, test helpers.
 
@@ -161,7 +163,7 @@ Common's `CLAUDE.md` owns the basics: `@op/logging` on the server (`ctx.logger` 
 - A comment you keep is one sentence, two at most. No banners, no commented-out code, no history (`// was previously X`).
 - A better name beats a comment. Rename the prop (`cardTranslation`) instead of explaining `ownTranslation`.
 - A decision you made goes in the PR body, not a comment.
-- Doc blocks on components, hooks, modules, schemas and specs are comments too. The default is none.
+- Doc blocks on components, hooks, modules, schemas, stories and specs are comments too. The default is none. Do not open a PR that only adds comments.
 - A doc comment you keep documents the symbol and its params. It does not narrate your change.
 - A prop or param doc is one line: what it is, and what leaving it out does (`/** Translated hover content naming recent likers. Omit for no tooltip. */`). Why the package is built that way does not go there.
 - Do not import charged or neighbouring-domain terms into a general mechanism.
@@ -181,7 +183,8 @@ Common's `CLAUDE.md` owns the basics: `@op/logging` on the server (`ctx.logger` 
 - [ ] Persisted values are guarded before `Intl`/`URL`/date parsing. External ids are normalized at the parser
 - [ ] `logger.error(msg, { error })` for caught errors. No `console.*` in runtime code. No PII in fields
 - [ ] Retries match the side-effect unit. Durable steps re-read preconditions and treat `rejected` as failure
-- [ ] Renamed or reshaped durable steps still replay results saved before the deploy
+- [ ] Renamed or reshaped durable steps, events and stored records still read what was saved before the deploy
+- [ ] Switches over a union end in a `never` check; a failed lookup is not read as "none"
 - [ ] No exported symbol without an importer. Zod-backed types use `z.infer`
 - [ ] No test-only code paths in runtime modules
 - [ ] No duplicated logic (third copy). No new helper that already exists. Undeclared imports are added to package.json
