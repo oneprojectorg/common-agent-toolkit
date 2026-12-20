@@ -44,6 +44,8 @@ The library is the `access-zones` npm package, wrapped in `packages/common/src/s
 - **No rename wrappers**: call `assertProfileAccess` with the permission bits (`decisionPermission.VOTE`). A feature assert earns its place only when it adds a lookup or returns context (see `service-layer-structure`).
 - **Fail as a denial**: if a lookup inside an authorization path fails (e.g. a stale `currentStateId`), treat it as no grant and throw `UnauthorizedError`, not a propagated `NotFoundError`.
 - **Deny vs hide**: deny with `UnauthorizedError`. Hide a restricted row (draft, hidden, flagged) with `NotFoundError`, as `getProposal` does.
+- **State errors after the assert**: an error that reveals state (a form conflict) leaves the service only after the access assert passes. A shared cache loader returns it as data, and the caller throws it after the assert.
+- **Access cache keys change in two deploys**: old and new servers overlap during a rollout. When a key changes, the new code also drops the old key. Name the flush that clears the rest after the rollout in the PR.
 - **Errors echo only caller input**: a not-found or denied reply may quote an id or slug the caller typed, never one resolved from stored context (a bound line, a session, a default).
 - **Relationship reads gate both ends**: write the visibility predicate once as a function of the table ref and apply it to every end. Decision read access doesn't imply access to every proposal. Joined metadata leaks too (a proposal profile's `name` is the proposal title).
 - **Shared getters stay permissive** when admin mutations need restricted rows. Apply the restriction at the read call site and add a comment.

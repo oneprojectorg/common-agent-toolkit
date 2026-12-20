@@ -78,7 +78,9 @@ return (
 - A selection drops ids that leave the server list once the list settles (`!isFetching`). Otherwise submit fails on a pick the user cannot see.
 - Do not enable an action until its payload has loaded.
 - The enablement predicate covers every condition the server rejects on. When you add a rejection to a service, update every surface that offers the action.
-- Mirror a server batch cap (`max(500)`) in the control that builds the batch. Import the constant from `@op/common`.
+- Mirror a server batch cap (`max(500)`) or rate limit in the control that builds the batch. A loop of single calls counts against the rate limit. Import the constant from `@op/common`.
+- An async result that arrives later (a geolocation, an upload) reads the current form state when it lands, not the value its callback captured at render.
+- A preview of an editor makes no writes. Turn off uploads and other side effects of the real editor.
 - The server reports a state transition (for example it returns `didPublish`). Do not infer one from cached client state.
 - Announce success (toast, live region) only after the write resolves. A hook that fires a write returns its result, so the caller can show the failure copy. A write that fails after its dialog closed still reports the failure, with a toast.
 - An irreversible dialog derives its counts from live data on every render. A retry submits what the list holds now.
