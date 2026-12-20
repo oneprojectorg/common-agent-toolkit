@@ -27,7 +27,8 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - A JS media query paired with a Tailwind breakpoint is its exact complement: `not all and (min-width: 640px)`. `max-width: 640px` overlaps `sm:` at 640px.
 - `tailwind-merge` discards the losing class of a conflicting pair (for example `cursor-default cursor-pointer`). Delete the dead class.
 - A child's `opacity-100` cannot undo an ancestor's `opacity-50`. Dim the siblings with colour tokens instead.
-- A fixed-width popover or menu is capped at the screen (`max-w-(--available-width)`). A `min-w-*` on a truncating title stops it from truncating at 320px. Check 320px.
+- A fixed-width popover or menu is capped at the screen (`max-w-(--available-width)`). A `min-w-*` on a truncating title stops it from truncating at 320px. A tab list that can grow past 320px sits in a scroll wrapper (`max-w-full min-w-0 overflow-x-auto`). Check 320px.
+- A fixed-size surface (a printed page, fixed table columns) fits the largest input the API accepts. If it cannot, the server rejects that input before it stores anything.
 - Reduced motion also skips the JS waits that pace an animation (`prefersReducedMotion()`), not only the CSS.
 
 ## Accessibility beyond the four obligations
@@ -40,6 +41,7 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - The label of a stateful control tracks its state: `isSelected ? t('Advancing') : t('Advance')`.
 - `aria-expanded` goes only on a control that expands and collapses. A load-more button that shows after expansion drops it.
 - Announce items loaded without navigation with a polite `sr-only` count. Do not make the whole list live.
+- A count that is part of an option's accessible name (filter facets) needs no live region of its own when the result count is already announced. A live region over many facet counts is noise.
 - Mount a live region before its content changes. Put `aria-live="polite"` on a wrapper outside `Suspense` (not inside the fallback swap) or around a dialog's step content, and keep it when you swap a count for an animated one.
 - A field that stands in for its content (an inline-edited title, a search box) is named by `aria-label`. Other fields use `Field` + `FieldLabel` or `htmlFor`.
 - Sortable headers set `aria-sort`.
@@ -47,7 +49,7 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - Use `role="tabpanel"` only when a tab exists, together with `aria-labelledby`.
 - A standalone line of text is a `<p>`, not a `<span>`.
 - Links inside prose are underlined, not colour-only.
-- Text-bearing components default to `dir = 'auto'`. Isolation (`<bdi>`) and truncation are separate fixes. A truncating element needs the content's direction (see `packages/sense/CLAUDE.md` RTL).
+- Text-bearing components default to `dir = 'auto'`. Isolation (`<bdi>`) and truncation are separate fixes. A truncating element needs the content's direction (see `packages/sense/CLAUDE.md` RTL). `dir="auto"` skips the content of a `<bdi>`, so a line that mixes translated words and a `<bdi>` value takes the translation's direction. Let that line wrap instead of truncating it.
 - `window.open(url, '_blank', 'noopener,noreferrer')`.
 - Check the story's A11y panel (`pnpm w:sense dev`). Routes: `pnpm a11y:baseline` (`test-conventions`).
 
@@ -71,6 +73,7 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 
 - Use sentence case that matches the siblings. Fix every locale, not only `en.json`.
 - The page's main title is the `h1`. A secondary bar title is an `h2`.
+- A heading uses `Header1`–`Header4` from `@op/sense/Header` with a class override, not a raw `<h2>`.
 - A display fallback is an identifier (`?? phase.phaseId`), not `''`. An absent image URL is `?? undefined`.
 - `next/image` in a container sized by CSS: `fill` plus `object-cover`.
 
@@ -91,6 +94,6 @@ This skill adds the rules reviewers keep catching on top of those. Past review i
 - [ ] Disabled means native `disabled`. Items that do nothing are not focusable. No affordance without its handler
 - [ ] Read-only fields stay focusable, open no editor, and are styled with `[readonly]`
 - [ ] Stateful labels track state. `aria-sort` on sortable headers. `<a>` only with an `href`
-- [ ] An existing sense component is reused. The same primitive is used across one feature. No unapproved new primitive
+- [ ] An existing sense component is reused, headings included. The same primitive is used across one feature. No unapproved new primitive
 - [ ] `packages/sense` changes have no `next/*` imports and no `t()`, and include a story
 - [ ] Animations have a `motion-reduce:` branch

@@ -39,6 +39,7 @@ Factories and data managers live in `packages/common/testing` (`helpers/Test*Dat
 | `@op/common/testing/mocks/deepl` | `mockTranslateText` spy | tests that assert on translation calls |
 
 - **Seed through the service layer.** `TestDecisionsDataManager` calls `createProposal`, `createDecisionInstance`, `advancePhase`, `joinOrganization` from `@op/common`. New Vitest fixtures go through a data manager, not a fresh `db.insert`.
+- **`@op/common/testing/data` stays server-only-free.** Playwright imports it without the Vitest `server-only` mock. Import no `src` module that reaches `@op/db/client`.
 - **In e2e, seed through `@op/common/testing/data`.** If the factory lacks a field, extend the factory. Push back on any per-spec `db.insert` in review.
 - **The `data/` factories insert rows directly**, so they skip derived writes the services make: unique slugs, phase-default `HIDDEN` visibility, `proposalCategories` link rows, location sync, `parseProposalData` validation, per-instance access roles, `decisionProcessTransitions`, `rootProfileId`/`rootPostId` on posts, moderation and notification rows. An assertion that depends on one of these needs the service path or a factory extension.
 - If a spec must inline a production constant or algorithm, comment what it mirrors (`"Mirrors what createDecisionRole in @op/common writes"`).

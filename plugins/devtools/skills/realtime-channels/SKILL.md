@@ -17,7 +17,8 @@ ctx.registerMutationChannels([Channels.profilePosts(input.profileId)]);
 - Always build names with `Channels.X(...)`. Never inline a channel string.
 - The query and the mutation must produce the same `Channels.X(id)`. If one side knows the slug and the other the id, normalize in the service. Don't register both.
 - Register synchronously, inside the request that wrote. A registration from a setTimeout, an un-awaited promise, a listener or a queued job is dropped. For async work, register the expected channels in the synchronous part.
-- Never fix staleness with a client `utils.x.invalidate()` / `queryClient.invalidateQueries`. Compare the query's and the mutation's channel lists. If they match, delete the manual call. If they don't, fix the channel.
+- Never fix staleness with a client `utils.x.invalidate()` / `queryClient.invalidateQueries`. Compare the query's and the mutation's channel lists. If they match, delete the manual call. If they don't, fix the channel. One exception: HMAC channels are empty when `REALTIME_CHANNEL_SECRET` is unset, so a mutation that refreshes only HMAC channels (the bell) also invalidates its own queries on success.
+- `registerMutationChannels` returns its channels to the caller in `_meta.channels`. Register only channels the caller may know. Publish another user's private channel (a bell) on the server with `realtime.publishMany`.
 
 ## Channel builders (`channels.ts`)
 
@@ -78,6 +79,7 @@ See [references/lessons.md](references/lessons.md) for the PR history behind the
 - [ ] Query covers gates/config on other tables, not just its main table
 - [ ] Mutation registers only channels with live subscribers it actually affects
 - [ ] Registration is synchronous in the request path
+- [ ] No other user's private channel in the mutation response
 - [ ] Fan-out scope resolved before the write, via a service `channelScope.ts`
 - [ ] New builder has JSDoc (subscribers/broadcasters), a `FooChannel` type, and a `ChannelName` union entry
 - [ ] No manual client invalidation added on top of (or instead of) channels

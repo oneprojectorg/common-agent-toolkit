@@ -120,6 +120,7 @@ Common errors live in `packages/common/src/utils/error/index.ts`:
 - A retried step reaches the same result as the first attempt. Don't write the state the step branches on before its result is recorded; clear it in a later step. If a retry finds its write already applied, still run the follow-ups.
 - A deploy can resume a run on step results that the old code saved. Do not rename a step or add a required field to its result in place. Keep the old step id and shape, or add a new step and keep a path that still reads the old result. The same holds for an event schema and a stored record: a new event field is optional, with a path for events queued before the deploy, and a stored enum keeps every value that live records hold.
 - An Inngest event id names the occurrence that caused it (the inbound message), not the row it changes. Inngest drops a repeated id, so `vote-revised-${voteSubmissionId}` loses the second revision.
+- Add PostHog events when the task asks for them. Not every feature needs events.
 - Analytics never delays a reply: race its flush against a short deadline. Flush in a `finally`, so a request that fails still sends what it captured. An analytics event sent from a step that can retry carries a dedupe key from the occurrence, so a retry does not count twice.
 - A promise you start early and `await` later gets its rejection handler when you create it. A rejection before the `await` is an unhandled rejection.
 - When an optional part of a result fails (a signed URL, a locale lookup), return the main result without it. Log the failure, and time-box the read if the caller has a deadline. Fail closed is for security and gating values, not for decoration.
@@ -153,6 +154,7 @@ Common's `CLAUDE.md` owns the basics: `@op/logging` on the server (`ctx.logger` 
 - Log a caught error as `logger.error('What failed', { error, proposalId })`. Pass the error object under the `error` key.
 - Choose the level by severity: `error` for an unexpected state, `warn` for an expected or recoverable gap, `info` for normal flow. Do not convert `console.*` 1:1.
 - Do not put personal identifiers in your own fields: email, phone, IP, token, request body, a raw request URL, a storage path (it holds the uploaded filename). Log a stored id (`requestId`, `messageSid`) or a count instead. The logger redacts emails and phones in attributes, but that is a backstop, not permission.
+- Committed files (`CLAUDE.md`, config) hold no team member's name, email or phone. Keep a person-specific rule in a routine outside the repo.
 - A job that gives up after its last retry logs `logger.error` and sets a span attribute that an alert keys on (`outbox.exhausted`). A give-up nobody is alerted to loses the event.
 - Import the logger singleton. Do not pass it through params.
 - `console` is correct only outside the app runtime: `scripts/`, `services/db` migrate and seed entry points, test helpers.
